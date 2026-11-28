@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V.Reader system menu in Ruffle</title>
+<style>
+  body { margin: 0; background: #222; color: #ddd; font: 14px/1.4 sans-serif; }
+  #bar { padding: 8px 12px; }
+  #player { width: min(100vw, 960px); aspect-ratio: 480 / 272; }
+  #player ruffle-player, #player ruffle-object, #player embed { width: 100%; height: 100%; display: block; }
+  code { color: #fff; }
+</style>
+<script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+</head>
+<body>
+<div id="bar">
+  VTech V.Reader system menu (Flash 8 / ActionScript 2) running in <a href="https://ruffle.rs" style="color:#9cf">Ruffle</a>.
+  Click the screen first, then use the keyboard and mouse. Parts that need the real device (books, cartridges, settings) don't work here.
+</div>
+<div id="player"></div>
+<script>
+  /* The menu loads sysmenu.swf from the device path /mnt/sysmenu/TitleSystemMenu/.
+     Send those requests to this folder's own TitleSystemMenu instead. */
+  const here = new URL('TitleSystemMenu/', location.href).href;
+  window.RufflePlayer = window.RufflePlayer || {};
+  window.RufflePlayer.config = {
+    autoplay: 'on', unmuteOverlay: 'hidden', letterbox: 'on', splashScreen: false,
+    urlRewriteRules: [[/^.*\/mnt\/sysmenu\/TitleSystemMenu\//, here]],
+  };
+  window.addEventListener('load', () => {
+    const player = window.RufflePlayer.newest().createPlayer();
+    document.getElementById('player').appendChild(player);
+    player.ruffle().load({ url: 'TitleSystemMenu/SystemMenu.swf', base: 'TitleSystemMenu/' });
+  });
+</script>
+</body>
+</html>
